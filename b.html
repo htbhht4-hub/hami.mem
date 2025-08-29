@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>میم کوین‌ها</title>
+<style>
+body { font-family: Arial, sans-serif; background: #111; color: #eee; margin:0; padding:0; text-align: center; }
+h1 { margin-top: 20px; }
+table { margin: 20px auto; border-collapse: collapse; width: 90%; background: #222; color: #eee; }
+th, td { border: 1px solid #444; padding: 8px; }
+th { background: #333; }
+tr:nth-child(even) { background: #2a2a2a; }
+tr:hover { background: #444; }
+a { color: #1e90ff; text-decoration: none; }
+</style>
+</head>
+<body>
+<h1>📈 لیست میم کوین‌ها</h1>
+<table>
+  <thead>
+    <tr>
+      <th>نام</th>
+      <th>نماد</th>
+      <th>قیمت (USD)</th>
+      <th>حجم 24h</th>
+      <th>صرافی‌ها</th>
+    </tr>
+  </thead>
+  <tbody id="coin-table">
+    <tr><td colspan="5">در حال بارگذاری...</td></tr>
+  </tbody>
+</table>
+
+<script>
+const PROXY = "https://tbmem.htbh-ht4.workers.dev/?url=";
+
+async function loadCoins() {
+  try {
+    const apiURL = "https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&category=meme-token&order=market_cap_desc&per_page=20&page=1&sparkline=false";
+    const res = await fetch(PROXY + encodeURIComponent(apiURL));
+    const coins = await res.json();
+
+    const table = document.getElementById("coin-table");
+    table.innerHTML = "";
+
+    coins.forEach(c => {
+      const exchanges = `<a href="https://www.coingecko.com/en/coins/${c.id}#markets" target="_blank">مشاهده</a>`;
+      const row = `
+        <tr>
+          <td>${c.name}</td>
+          <td>${c.symbol.toUpperCase()}</td>
+          <td>$${c.current_price.toLocaleString()}</td>
+          <td>$${c.total_volume.toLocaleString()}</td>
+          <td>${exchanges}</td>
+        </tr>
+      `;
+      table.innerHTML += row;
+    });
+
+    if(coins.length === 0){
+      table.innerHTML = `<tr><td colspan="5">هیچ داده‌ای موجود نیست.</td></tr>`;
+    }
+
+  } catch(err) {
+    console.error("خطا در بارگذاری:", err);
+    document.getElementById("coin-table").innerHTML = `<tr><td colspan="5">خطا در دریافت داده‌ها.</td></tr>`;
+  }
+}
+
+loadCoins();
+</script>
+</body>
+</html>
